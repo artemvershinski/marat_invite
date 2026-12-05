@@ -223,7 +223,7 @@ form input::placeholder{color:#8d8073}
     <div class="list">
       <div class="item r"><i>🥂</i><div><h3>Заход</h3><p>Приходим, снимаем куртки, делаем вид, что уже не пьяные.</p></div></div>
       <div class="item r"><i>🎂</i><div><h3>Торт и тосты</h3><p>Поздравления, тосты длиной не более двух минут. Говорим, пока не закончились слова.</p></div></div>
-      <div class="item r"><i>🔥</i><div><h3>Шоу программа 18+</h3><p>Обязательно возьми паспорт или ВУ!</p></div></div>
+      <div class="item r"><i>🔥</i><div><h3>Шоу-программа 18+</h3><p>Взять с собой удостоверение личности!</p></div></div>
       <div class="item r"><i>🌙</i><div><h3>После</h3><p>Продолжаем, пока бармен не начнёт выразительно смотреть на часы.</p></div></div>
     </div>
   </section>
@@ -456,4 +456,86 @@ site.addEventListener('touchend', e => {
 
 /* ---------- конфетти ---------- */
 const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
-let parts = [], ra
+let parts = [], raf = null;
+function sizeFx() {
+  cv.width = cv.clientWidth * DPR;
+  cv.height = cv.clientHeight * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+sizeFx(); addEventListener('resize', sizeFx);
+const colors = ['#e9c27c', '#fbe7b5', '#e0576f', '#f5ecdc', '#c08a3e'];
+function burst(n = 140) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  for (let i = 0; i < n; i++) {
+    parts.push({
+      x: w / 2 + (Math.random() - .5) * 60, y: h * .45,
+      vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+      r: Math.random() * 5 + 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+      c: colors[(Math.random() * colors.length) | 0], life: 1
+    });
+  }
+  if (!raf) fxLoop();
+}
+function fxLoop() {
+  ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+  parts.forEach(p => {
+    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
+    ctx.save(); ctx.globalAlpha = Math.max(p.life, 0);
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+    ctx.restore();
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.clientHeight + 20);
+  raf = parts.length ? requestAnimationFrame(fxLoop) : null;
+  if (!raf) ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+}
+
+/* ---------- вход ---------- */
+function countHero() {
+  const el = document.getElementById('heroNum');
+  let n = 0;
+  el.textContent = '0';
+  const t = setInterval(() => {
+    n++;
+    el.textContent = n;
+    if (n >= 20) clearInterval(t);
+  }, 70);
+}
+document.getElementById('open').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('hide');
+  countHero();
+  burst(180);
+});
+
+/* ---------- таймер ---------- */
+const target = new Date('2026-12-09T19:00:00+03:00').getTime();
+function tick() {
+  const d = Math.max(0, target - Date.now());
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('d').textContent = pad(Math.floor(d / 864e5));
+  document.getElementById('h').textContent = pad(Math.floor(d / 36e5) % 24);
+  document.getElementById('m').textContent = pad(Math.floor(d / 6e4) % 60);
+  document.getElementById('s').textContent = pad(Math.floor(d / 1e3) % 60);
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- RSVP (демо: данные никуда не отправляются) ---------- */
+document.getElementById('rsvp').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = document.getElementById('send');
+  const st = document.getElementById('status');
+  const answer = e.target.answer.value;
+  btn.disabled = true; btn.textContent = 'Записываем...';
+  setTimeout(() => {
+    st.textContent = answer === 'no' ? 'Принято. Выпей за него, но не за всех сразу.' : 'Записали. Готовься к лучшей ночи в году.';
+    if (answer === 'yes') burst(140);
+    e.target.reset();
+    btn.textContent = 'Отправлено ✓';
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Отправить'; }, 3000);
+  }, 900);
+});
+
+// Устанавливаем режим после загрузки скриптов (до этого сайт скрыт)
+</script>
+</body>
+</html>
