@@ -11,7 +11,6 @@
 <style>
 :root{
   --ink:#0c0a0d;
-  --plum:#24111d;
   --gold:#e9c27c;
   --gold-2:#fbe7b5;
   --rose:#e0576f;
@@ -25,10 +24,15 @@
 html,body{height:100%;background:var(--ink);color:var(--cream);font-family:var(--text);overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 
-/* device lock */
-#lock{display:none;position:fixed;inset:0;z-index:999;background:var(--ink);align-items:center;justify-content:center;text-align:center;padding:30px}
+/* заглушка для ПК (по умолчанию видна, на телефоне прячется) */
+#lock{display:flex;position:fixed;inset:0;z-index:999;background:var(--ink);align-items:center;justify-content:center;text-align:center;padding:30px}
 #lock h1{font:900 40px var(--display);color:var(--gold)}
 #lock p{margin-top:16px;color:var(--mute);line-height:1.7}
+body.phone #lock{display:none}
+
+/* сайт показывается только на телефоне */
+.site{display:none;position:relative;width:100%;max-width:560px;height:100%;margin:0 auto;overflow:hidden}
+body.phone .site{display:block}
 
 /* grain */
 body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:900;opacity:.07;
@@ -36,20 +40,16 @@ body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:900
   animation:grain 1s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
 
-.site{position:relative;width:100%;max-width:560px;height:100%;margin:0 auto;overflow:hidden}
-
 /* intro */
-#intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+#intro{position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
   background:radial-gradient(circle at 50% 40%,#3a1828 0%,var(--ink) 65%);transition:opacity .9s var(--ease),visibility .9s}
-#intro.hide{opacity:0;visibility:hidden}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
 #intro .big{font:900 clamp(110px,40vw,190px)/.8 var(--display);letter-spacing:-6px;
-  background:linear-gradient(120deg,#9c6b2a,var(--gold-2) 45%,#c08a3e);-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:rise 1.2s var(--ease) both}
-#intro .small{margin:22px 0 36px;font-size:13px;color:var(--mute);animation:rise 1.2s .2s var(--ease) both}
-#intro button{animation:rise 1.2s .4s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  background:linear-gradient(120deg,#9c6b2a,var(--gold-2) 45%,#c08a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro .small{margin:22px 0 36px;font-size:13px;color:var(--mute);line-height:1.6}
+#open{position:relative;z-index:2;touch-action:manipulation;cursor:pointer}
 
-.cta{border:0;border-radius:999px;padding:17px 34px;font:600 15px var(--text);color:var(--ink);cursor:pointer;
+.cta{border:0;border-radius:999px;padding:17px 34px;font:600 15px var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation;
   background:linear-gradient(120deg,#c99645,var(--gold-2),#d9a755);box-shadow:0 12px 40px -8px rgba(233,194,124,.5);transition:transform .25s var(--ease)}
 .cta:active{transform:scale(.96)}
 .cta:disabled{opacity:.6}
@@ -66,7 +66,6 @@ body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:900
 .slide.active{opacity:1;visibility:visible;transform:none;z-index:5}
 .slide.before{transform:translate3d(-18%,0,0) scale(.96)}
 .slide.after{transform:translate3d(18%,0,0) scale(.96)}
-/* reveal children on activate */
 .slide .r{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .slide.active .r{opacity:1;transform:none}
 .slide.active .r:nth-child(2){transition-delay:.08s}
@@ -145,20 +144,19 @@ form input::placeholder{color:#8d8073}
 .dots button{width:6px;height:6px;border-radius:99px;border:0;background:rgba(245,236,220,.25);cursor:pointer;transition:width .4s var(--ease),background .3s}
 .dots button.on{width:22px;background:var(--gold)}
 .arrow{width:48px;height:48px;border-radius:50%;border:1px solid rgba(233,194,124,.5);background:rgba(12,10,13,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  font-size:18px;cursor:pointer;transition:transform .25s var(--ease),opacity .3s}
+  font-size:18px;cursor:pointer;touch-action:manipulation;transition:transform .25s var(--ease),opacity .3s}
 .arrow:active{transform:scale(.9)}
 .arrow:disabled{opacity:.2}
 
-/* confetti canvas */
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
+/* confetti */
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
-@media (min-width:601px) and (pointer:fine){#lock{display:flex}.site{display:none}}
 </style>
 </head>
 <body>
 
-<div id="lock"><div><h1>MARAT · 20</h1><p>Это приглашение открывается только на телефоне.<br>Отсканируй ссылку камерой.</p></div></div>
+<div id="lock"><div><h1>MARAT · 20</h1><p>Это приглашение открывается только на телефоне.<br>Отсканируй ссылку камерой телефона.</p></div></div>
 
 <div class="site" id="site">
 
@@ -167,7 +165,7 @@ form input::placeholder{color:#8d8073}
     <div>
       <div class="big">20</div>
       <div class="small">Марату стукнуло двадцать. Надо отметить.<br>Заходи, пока охрана не передумала.</div>
-      <button class="cta" id="open">Открыть приглашение</button>
+      <button class="cta" id="open" type="button">Открыть приглашение</button>
     </div>
   </div>
 
@@ -260,4 +258,150 @@ form input::placeholder{color:#8d8073}
   <!-- 7 FOOTER -->
   <section class="slide foot">
     <div class="sig r">MARAT</div>
-    <p class="r">Двадцать — это не возраст. Это количество историй, которые ты ещё успеешь
+    <p class="r">Двадцать — это не возраст. Это количество историй, которые ты ещё успеешь натворить.</p>
+    <small class="r">Краснодар · 09.12.2026 · Не опаздывай, Марат ждёт именно тебя.</small>
+  </section>
+
+  <div class="nav">
+    <button class="arrow" id="prev" type="button" aria-label="Назад">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" type="button" aria-label="Дальше">→</button>
+  </div>
+
+  <canvas id="fx"></canvas>
+</div>
+
+<script>
+// Проверка: только телефон (тач-экран, без мыши, маленькая сторона экрана до 500px)
+const isPhone =
+  matchMedia('(pointer:coarse)').matches &&
+  matchMedia('(hover:none)').matches &&
+  Math.min(screen.width, screen.height) <= 500;
+if (isPhone) document.body.classList.add('phone');
+
+// Постер (твой Cloudinary). Если картинка не загрузится, покажется карточка с текстом.
+const POSTER_URL = 'https://res.cloudinary.com/buy7ytk4/image/upload/v1796496262/poster.png';
+if (POSTER_URL) {
+  const img = document.getElementById('posterImg');
+  img.onload = () => img.classList.add('ok');
+  img.src = POSTER_URL;
+}
+
+const slides = [...document.querySelectorAll('.slide')];
+const dotsWrap = document.getElementById('dots');
+let cur = 0;
+
+slides.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Экран ' + (i + 1));
+  b.onclick = () => go(i);
+  dotsWrap.appendChild(b);
+});
+
+function render() {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'before', 'after');
+    if (i < cur) s.classList.add('before');
+    else if (i > cur) s.classList.add('after');
+    else s.classList.add('active');
+  });
+  [...dotsWrap.children].forEach((d, i) => d.classList.toggle('on', i === cur));
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1;
+  slides[cur].scrollTop = 0;
+}
+
+function go(n) {
+  if (n < 0 || n >= slides.length || n === cur) return;
+  cur = n;
+  render();
+}
+
+document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+document.getElementById('next').addEventListener('click', () => go(cur + 1));
+
+let tx = null;
+const site = document.getElementById('site');
+site.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+site.addEventListener('touchend', e => {
+  if (tx === null || e.target.closest('form')) { tx = null; return; }
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+  tx = null;
+});
+
+render();
+
+// Конфетти
+const cv = document.getElementById('fx');
+const ctx = cv.getContext('2d');
+let parts = [], raf = null;
+function size() {
+  cv.width = cv.clientWidth * devicePixelRatio;
+  cv.height = cv.clientHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+size(); addEventListener('resize', size);
+const colors = ['#e9c27c', '#fbe7b5', '#e0576f', '#f5ecdc', '#c08a3e'];
+function burst(n = 140) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  for (let i = 0; i < n; i++) {
+    parts.push({
+      x: w / 2 + (Math.random() - .5) * 60, y: h * .45,
+      vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+      r: Math.random() * 5 + 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+      c: colors[(Math.random() * colors.length) | 0], life: 1
+    });
+  }
+  if (!raf) loop();
+}
+function loop() {
+  ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+  parts.forEach(p => {
+    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
+    ctx.save(); ctx.globalAlpha = Math.max(p.life, 0); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.clientHeight + 20);
+  raf = parts.length ? requestAnimationFrame(loop) : null;
+  if (!raf) ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+}
+
+// Кнопка «Открыть приглашение»
+function openInvite() {
+  document.getElementById('intro').classList.add('hide');
+  burst(180);
+}
+document.getElementById('open').addEventListener('click', openInvite);
+
+// Таймер
+const target = new Date('2026-12-09T19:00:00+03:00').getTime();
+function tick() {
+  const d = Math.max(0, target - Date.now());
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('d').textContent = pad(Math.floor(d / 864e5));
+  document.getElementById('h').textContent = pad(Math.floor(d / 36e5) % 24);
+  document.getElementById('m').textContent = pad(Math.floor(d / 6e4) % 60);
+  document.getElementById('s').textContent = pad(Math.floor(d / 1e3) % 60);
+}
+tick(); setInterval(tick, 1000);
+
+// RSVP (демо: данные никуда не отправляются)
+document.getElementById('rsvp').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = document.getElementById('send');
+  const st = document.getElementById('status');
+  const answer = e.target.answer.value;
+  btn.disabled = true; btn.textContent = 'Записываем...';
+  setTimeout(() => {
+    st.textContent = answer === 'no' ? 'Принято. Выпей за него, но не за всех сразу.' : 'Записали. Готовься к лучшей ночи в году.';
+    if (answer !== 'no') burst(120);
+    e.target.reset();
+    btn.textContent = 'Отправлено ✓';
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Отправить'; }, 3000);
+  }, 900);
+});
+</script>
+</body>
+</html>
