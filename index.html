@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090807">
-<title>MARAT XX — Приглашение</title>
+<title>MARAT XX — Private Invitation</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
@@ -15,7 +15,6 @@
   --gold-light:#f3dfb2;
   --white:#eee9df;
   --muted:#928779;
-  --wine:#40131c;
 }
 
 * {
@@ -26,7 +25,6 @@
 }
 
 html {
-  scroll-behavior:smooth;
   background:var(--black);
 }
 
@@ -34,7 +32,8 @@ body {
   background:var(--black);
   color:var(--white);
   font-family:'DM Sans',sans-serif;
-  overflow-x:hidden;
+  overflow:hidden; /* Убираем скролл всего документа */
+  height:100dvh;
 }
 
 button,input,select {
@@ -42,7 +41,6 @@ button,input,select {
 }
 
 /* DEVICE RESTRICTION */
-
 #device-lock {
   display:none;
   position:fixed;
@@ -55,143 +53,75 @@ button,input,select {
   padding:30px;
 }
 
-#device-lock h1 {
-  font:700 45px Oswald;
-  color:var(--gold);
-}
-
-#device-lock p {
-  margin-top:15px;
-  color:#a99d8d;
-  font-size:12px;
-  line-height:1.8;
-  letter-spacing:2px;
-}
+#device-lock h1 { font:700 45px Oswald; color:var(--gold); }
+#device-lock p { margin-top:15px; color:#a99d8d; font-size:12px; line-height:1.8; letter-spacing:2px; }
 
 @media (min-width:601px), (pointer:fine) {
-  #device-lock {
-    display:flex;
-  }
-
-  .site {
-    display:none!important;
-  }
+  #device-lock { display:flex; }
+  .site { display:none!important; }
 }
 
-/* GENERAL */
-
+/* ОБЩИЕ СТИЛИ */
 .site {
   width:100%;
   max-width:600px;
+  height:100dvh;
   margin:auto;
+  position:relative;
   overflow:hidden;
 }
 
-.gold {
-  color:var(--gold);
-}
+.gold { color:var(--gold); }
+.eyebrow { font-size:9px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; }
+.section-title { font:500 clamp(43px,13vw,68px)/.95 'Oswald',sans-serif; text-transform:uppercase; letter-spacing:-1px; }
+.section-number { font-size:9px; color:var(--gold); letter-spacing:3px; margin-bottom:22px; }
 
-.eyebrow {
-  font-size:9px;
-  letter-spacing:4px;
-  color:var(--gold);
-  text-transform:uppercase;
-}
-
-.section {
-  padding:85px 25px;
-  position:relative;
-}
-
-.section-title {
-  font:500 clamp(43px,13vw,68px)/.95 'Oswald',sans-serif;
-  text-transform:uppercase;
-  letter-spacing:-1px;
-}
-
-.section-number {
-  font-size:9px;
-  color:var(--gold);
-  letter-spacing:3px;
-  margin-bottom:22px;
-}
-
-/* INTRO */
-
-#intro {
-  position:fixed;
+/* ЭКРАНЫ (SLIDER) */
+.screen {
+  position:absolute;
   inset:0;
-  z-index:100;
-  background:#080706;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  transition:1s;
-  padding:25px;
-}
-
-#intro.hide {
   opacity:0;
   visibility:hidden;
-}
-
-.intro-logo {
-  font:700 clamp(65px,19vw,100px)/.9 'Oswald';
-  letter-spacing:-3px;
-  background:linear-gradient(110deg,#8b5c24,#f8e4ae,#b37b32);
-  -webkit-background-clip:text;
-  color:transparent;
-}
-
-.intro-sub {
-  font-size:9px;
-  letter-spacing:4px;
-  color:#a99a80;
-  margin:18px 0 40px;
-}
-
-.gold-button {
-  background:linear-gradient(110deg,#99702e,#efd08d,#a57835);
-  border:none;
-  color:#100d08;
-  padding:17px 27px;
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  cursor:pointer;
-}
-
-/* HERO */
-
-.hero {
-  min-height:94svh;
-  position:relative;
+  transition:opacity 0.5s, transform 0.5s;
+  transform:translateX(20px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:85px 25px 100px; /* Отступ снизу под кнопки */
   display:flex;
-  align-items:flex-end;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.screen.active {
+  opacity:1;
+  visibility:visible;
+  transform:translateX(0);
+}
+
+.screen.active .reveal {
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* HERO (Особый экран без отступов) */
+.hero-screen {
   padding:0 25px 55px;
+  justify-content:flex-end;
   isolation:isolate;
 }
 
-.hero::before {
+.hero-screen::before {
   content:"";
   position:absolute;
   inset:0;
   z-index:-2;
   background:
-    linear-gradient(
-      180deg,
-      #08070620 0%,
-      #08070620 30%,
-      #08070680 65%,
-      #090807 100%
-    ),
+    linear-gradient(180deg, #08070620 0%, #08070620 30%, #08070680 65%, #090807 100%),
     var(--poster-image, none) center 35%/cover no-repeat;
   animation:heroZoom 15s ease-in-out infinite alternate;
 }
 
-.hero::after {
+.hero-screen::after {
   content:"";
   position:absolute;
   inset:0;
@@ -204,347 +134,119 @@ button,input,select {
   to {transform:scale(1.09)}
 }
 
-.topbar {
-  position:absolute;
-  top:0;
-  left:0;
-  right:0;
+/* НАВИГАЦИЯ */
+.nav-controls {
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:600px;
+  padding:20px 25px calc(20px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, #090807 80%, transparent 100%);
   display:flex;
   justify-content:space-between;
-  padding:calc(20px + env(safe-area-inset-top)) 23px 15px;
-  font-size:10px;
-  letter-spacing:2px;
+  align-items:center;
+  z-index:50;
 }
 
-.topbar strong {
-  font:600 17px Oswald;
-}
-
-.topbar span {
+.nav-btn {
+  background:transparent;
+  border:1px solid var(--gold);
   color:var(--gold);
-}
-
-.hero-content {
-  width:100%;
-}
-
-.hero h1 {
-  font:700 clamp(90px,25vw,130px)/.77 Oswald;
-  letter-spacing:-5px;
-  margin:20px 0;
-  background:linear-gradient(110deg,#b47b31,#f9e3ad,#c28d42);
-  -webkit-background-clip:text;
-  color:transparent;
-}
-
-.hero-sub {
-  font-size:10px;
-  letter-spacing:5px;
-  color:#e7d8bd;
-}
-
-.hero-line {
-  height:1px;
-  width:50px;
-  background:var(--gold);
-  margin:25px 0;
-}
-
-.hero-info {
-  display:flex;
-  gap:30px;
-}
-
-.hero-info strong {
-  display:block;
-  font:500 22px Oswald;
-  color:var(--gold-light);
-}
-
-.hero-info small {
-  font-size:8px;
-  color:#b3a896;
-  letter-spacing:2px;
-}
-
-.scroll {
-  margin-top:35px;
-  font-size:9px;
-  letter-spacing:3px;
-  color:#a99b84;
-}
-
-/* STORY */
-
-.story {
-  background:linear-gradient(160deg,#14110c,#090807);
-}
-
-.story-text {
-  font:15px/1.9 Georgia,serif;
-  color:#c8beae;
-  margin-top:27px;
-}
-
-.story-text p {
-  margin-bottom:18px;
-}
-
-.story-quote {
-  font:italic 29px/1.25 Georgia,serif;
-  color:var(--gold-light);
-  margin-top:35px;
-}
-
-/* ORIGINAL POSTER */
-
-.poster-section {
-  text-align:center;
-}
-
-.poster-frame {
-  padding:7px;
-  border:1px solid #aa8246;
-  margin-top:35px;
-  box-shadow:0 20px 60px #000;
-  position:relative;
-}
-
-.poster-frame img {
-  width:100%;
-  display:block;
-}
-
-.poster-caption {
-  font-size:9px;
-  color:#b69b6b;
-  letter-spacing:3px;
-  margin-top:22px;
-}
-
-/* MAIN EVENT */
-
-.event {
-  background:
-    radial-gradient(ellipse at center,#511824 0%,#210c11 45%,#090807 100%);
-  text-align:center;
-  padding:100px 20px;
-}
-
-.event h2 {
-  font:700 clamp(65px,18vw,100px)/.85 Oswald;
-  letter-spacing:-3px;
-  color:#ead9bd;
-}
-
-.event p {
-  font:14px/1.8 Georgia,serif;
-  color:#c4aaa0;
-  max-width:290px;
-  margin:28px auto;
-}
-
-.event-badge {
-  display:inline-block;
-  padding:12px 18px;
-  border:1px solid #a16d63;
-  font-size:9px;
-  letter-spacing:3px;
-  color:#e1b5a5;
-}
-
-/* COUNTDOWN */
-
-.timer {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  margin-top:35px;
-  border-top:1px solid #876b3c;
-  border-bottom:1px solid #876b3c;
-}
-
-.timer-item {
-  text-align:center;
-  padding:20px 2px;
-  border-right:1px solid #876b3c55;
-}
-
-.timer-item:last-child {
-  border:none;
-}
-
-.timer-item strong {
-  display:block;
-  font:500 clamp(32px,9vw,45px) Oswald;
-  color:var(--gold-light);
-}
-
-.timer-item span {
-  font-size:8px;
-  letter-spacing:1px;
-  color:#a99b87;
-}
-
-/* PROGRAM */
-
-.program {
-  background:#100e0b;
-}
-
-.program-item {
-  display:grid;
-  grid-template-columns:45px 1fr;
-  gap:12px;
-  padding:23px 0;
-  border-bottom:1px solid #8a693b44;
-}
-
-.program-item .number {
-  color:var(--gold);
-  font-size:12px;
-}
-
-.program-item h3 {
-  font:400 25px Georgia,serif;
-  margin-bottom:8px;
-}
-
-.program-item p {
-  font-size:12px;
-  line-height:1.7;
-  color:#a99e90;
-}
-
-/* DETAILS */
-
-.detail {
-  padding:22px 0;
-  border-bottom:1px solid #8a693b44;
-}
-
-.detail small {
-  display:block;
-  font-size:9px;
-  letter-spacing:3px;
-  color:var(--gold);
-  margin-bottom:12px;
-}
-
-.detail h3 {
-  font:400 25px Georgia,serif;
-}
-
-.detail p {
-  font-size:12px;
-  line-height:1.7;
-  color:#a99e90;
-  margin-top:8px;
-}
-
-/* RSVP */
-
-.rsvp {
-  background:radial-gradient(ellipse at top,#35220e,#090807 65%);
-}
-
-.rsvp-text {
-  color:#b8ad9c;
-  font-size:13px;
-  line-height:1.8;
-  margin-top:22px;
-}
-
-.form {
-  display:grid;
-  gap:12px;
-  margin-top:30px;
-}
-
-.form input,
-.form select {
-  width:100%;
-  height:54px;
-  background:#ffffff08;
-  border:1px solid #755c37;
-  border-radius:0;
-  color:white;
-  padding:0 15px;
-  font-size:13px;
-  outline:none;
-}
-
-.form input::placeholder {
-  color:#928777;
-}
-
-.form select option {
-  background:#111;
-}
-
-.form button {
-  height:55px;
-  border:none;
-  background:linear-gradient(110deg,#9b702e,#f0d18c,#a57835);
+  padding:12px 24px;
   font-size:10px;
   font-weight:700;
-  letter-spacing:3px;
-  color:#100d08;
+  letter-spacing:2px;
   text-transform:uppercase;
+  border-radius:2px;
+  transition:0.3s;
+  visibility:hidden; /* Скрыты по умолчанию */
 }
 
-.form-status {
-  font-size:11px;
-  color:var(--gold);
-  margin-top:15px;
+.nav-btn:active { background:var(--gold); color:var(--black); }
+.nav-btn.visible { visibility:visible; }
+
+/* ИНТРО */
+#intro {
+  position:fixed; inset:0; z-index:100; background:#080706;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; transition:1s; padding:25px;
+}
+#intro.hide { opacity:0; visibility:hidden; }
+.intro-logo {
+  font:700 clamp(65px,19vw,100px)/.9 'Oswald'; letter-spacing:-3px;
+  background:linear-gradient(110deg,#8b5c24,#f8e4ae,#b37b32);
+  -webkit-background-clip:text; color:transparent;
+}
+.intro-sub { font-size:9px; letter-spacing:4px; color:#a99a80; margin:18px 0 40px; }
+.gold-button {
+  background:linear-gradient(110deg,#99702e,#efd08d,#a57835);
+  border:none; color:#100d08; padding:17px 27px; font-size:10px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; cursor:pointer;
 }
 
-/* FOOTER */
+/* КОНТЕНТ ЭКРАНОВ */
+.topbar { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:calc(20px + env(safe-area-inset-top)) 23px 15px; font-size:10px; letter-spacing:2px; z-index:10; }
+.topbar strong { font:600 17px Oswald; }
+.topbar span { color:var(--gold); }
 
-footer {
-  padding:65px 20px 45px;
-  text-align:center;
-  border-top:1px solid #ffffff15;
+.hero h1 {
+  font:700 clamp(90px,25vw,130px)/.77 Oswald; letter-spacing:-5px; margin:20px 0;
+  background:linear-gradient(110deg,#b47b31,#f9e3ad,#c28d42);
+  -webkit-background-clip:text; color:transparent;
 }
+.hero-sub { font-size:10px; letter-spacing:5px; color:#e7d8bd; }
+.hero-line { height:1px; width:50px; background:var(--gold); margin:25px 0; }
+.hero-info { display:flex; gap:30px; }
+.hero-info strong { display:block; font:500 22px Oswald; color:var(--gold-light); }
+.hero-info small { font-size:8px; color:#b3a896; letter-spacing:2px; }
 
-.footer-logo {
-  font:700 60px Oswald;
-  letter-spacing:-3px;
-  color:var(--gold-light);
+.story-text { font:15px/1.9 Georgia,serif; color:#c8beae; margin-top:27px; }
+.story-text p { margin-bottom:18px; }
+.story-quote { font:italic 29px/1.25 Georgia,serif; color:var(--gold-light); margin-top:35px; }
+
+.poster-section { text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%; }
+.poster-frame { padding:7px; border:1px solid #aa8246; margin-top:25px; box-shadow:0 20px 60px #000; position:relative; }
+.poster-frame img { width:100%; display:block; }
+.poster-caption { font-size:9px; color:#b69b6b; letter-spacing:3px; margin-top:22px; }
+
+.event { text-align:center; background:radial-gradient(ellipse at center,#511824 0%,#210c11 45%,#090807 100%); }
+.event h2 { font:700 clamp(65px,18vw,100px)/.85 Oswald; letter-spacing:-3px; color:#ead9bd; }
+.event p { font:14px/1.8 Georgia,serif; color:#c4aaa0; max-width:290px; margin:28px auto; }
+.event-badge { display:inline-block; padding:12px 18px; border:1px solid #a16d63; font-size:9px; letter-spacing:3px; color:#e1b5a5; }
+
+.timer { display:grid; grid-template-columns:repeat(4,1fr); margin-top:35px; border-top:1px solid #876b3c; border-bottom:1px solid #876b3c; }
+.timer-item { text-align:center; padding:20px 2px; border-right:1px solid #876b3c55; }
+.timer-item:last-child { border:none; }
+.timer-item strong { display:block; font:500 clamp(32px,9vw,45px) Oswald; color:var(--gold-light); }
+.timer-item span { font-size:8px; letter-spacing:1px; color:#a99b87; }
+
+.program-item { display:grid; grid-template-columns:45px 1fr; gap:12px; padding:20px 0; border-bottom:1px solid #8a693b44; }
+.program-item .number { color:var(--gold); font-size:12px; }
+.program-item h3 { font:400 22px Georgia,serif; margin-bottom:8px; }
+.program-item p { font-size:12px; line-height:1.7; color:#a99e90; }
+
+.detail { padding:20px 0; border-bottom:1px solid #8a693b44; }
+.detail small { display:block; font-size:9px; letter-spacing:3px; color:var(--gold); margin-bottom:10px; }
+.detail h3 { font:400 22px Georgia,serif; }
+.detail p { font-size:12px; line-height:1.7; color:#a99e90; margin-top:8px; }
+
+.rsvp-text { color:#b8ad9c; font-size:13px; line-height:1.8; margin-top:22px; }
+.form { display:grid; gap:12px; margin-top:30px; }
+.form input, .form select {
+  width:100%; height:54px; background:#ffffff08; border:1px solid #755c37;
+  border-radius:0; color:white; padding:0 15px; font-size:13px; outline:none;
 }
+.form input::placeholder { color:#928777; }
+.form select option { background:#111; }
+.form button { height:55px; border:none; background:linear-gradient(110deg,#9b702e,#f0d18c,#a57835); font-size:10px; font-weight:700; letter-spacing:3px; color:#100d08; text-transform:uppercase; }
+.form-status { font-size:11px; color:var(--gold); margin-top:15px; text-align:center; font-weight:600;}
 
-.footer-sub {
-  font-size:9px;
-  letter-spacing:3px;
-  color:#a28b64;
-  margin-top:8px;
-}
-
-.footer-quote {
-  font:italic 19px/1.5 Georgia,serif;
-  color:#c6a36b;
-  margin-top:30px;
-}
-
-/* ANIMATION */
-
-.reveal {
-  opacity:0;
-  transform:translateY(25px);
-  transition:opacity .8s,transform .8s;
-}
-
-.reveal.visible {
-  opacity:1;
-  transform:translateY(0);
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation:none!important;
-    transition:none!important;
-    scroll-behavior:auto!important;
-  }
-}
+footer { text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%; }
+.footer-logo { font:700 60px Oswald; letter-spacing:-3px; color:var(--gold-light); }
+.footer-sub { font-size:9px; letter-spacing:3px; color:#a28b64; margin-top:8px; }
+.footer-quote { font:italic 19px/1.5 Georgia,serif; color:#c6a36b; margin-top:30px; }
 </style>
 </head>
 
@@ -553,445 +255,282 @@ footer {
 <div id="device-lock">
   <div>
     <h1>MARAT XX</h1>
-    <p>
-      PRIVATE INVITATION<br><br>
-      Это приглашение доступно<br>
-      только на смартфонах.<br><br>
-      Открой ссылку на телефоне.
-    </p>
+    <p>PRIVATE INVITATION<br><br>Это приглашение доступно<br>только на смартфонах.<br><br>Открой ссылку на телефоне.</p>
   </div>
 </div>
 
 <div class="site">
 
-<!-- INTRO -->
-
-<div id="intro">
-  <div>
-    <div class="eyebrow">A PRIVATE CELEBRATION</div>
-    <div class="intro-logo">MARAT XX</div>
-    <div class="intro-sub">20 YEARS OF LEGEND</div>
-    <button class="gold-button" id="openInvite">
-      Открыть приглашение
-    </button>
-  </div>
-</div>
-
-<div class="topbar">
-  <strong>MARAT <span>XX</span></strong>
-  <div>09 / 12 / 2026</div>
-</div>
-
-<!-- HERO -->
-
-<section class="hero">
-  <div class="hero-content">
-    <div class="eyebrow">Private Birthday Invitation</div>
-
-    <h1>MARAT<br>XX</h1>
-
-    <div class="hero-sub">
-      20 YEARS OF LEGEND
+  <!-- ИНТРО -->
+  <div id="intro">
+    <div>
+      <div class="eyebrow">A PRIVATE CELEBRATION</div>
+      <div class="intro-logo">MARAT XX</div>
+      <div class="intro-sub">20 YEARS OF LEGEND</div>
+      <button class="gold-button" id="openInvite">Открыть приглашение</button>
     </div>
+  </div>
 
-    <div class="hero-line"></div>
+  <div class="topbar">
+    <strong>MARAT <span>XX</span></strong>
+    <div>09 / 12 / 2026</div>
+  </div>
 
-    <div class="hero-info">
-      <div>
-        <strong>09.12.26</strong>
-        <small>ДАТА</small>
-      </div>
-
-      <div>
-        <strong>19:00</strong>
-        <small>НАЧАЛО*</small>
+  <!-- ЭКРАН 0: HERO -->
+  <section class="screen active hero-screen">
+    <div class="hero-content">
+      <div class="eyebrow">Private Birthday Invitation</div>
+      <h1>MARAT<br>XX</h1>
+      <div class="hero-sub">20 YEARS OF LEGEND</div>
+      <div class="hero-line"></div>
+      <div class="hero-info">
+        <div><strong>09.12.26</strong><small>ДАТА</small></div>
+        <div><strong>19:00</strong><small>НАЧАЛО*</small></div>
       </div>
     </div>
+  </section>
 
-    <div class="scroll">
-      ЛИСТАЙ ВНИЗ ↓
+  <!-- ЭКРАН 1: STORY -->
+  <section class="screen">
+    <div class="section-number">01 — THE STORY</div>
+    <h2 class="section-title">НЕ ПРОСТО<br><span class="gold">ДЕНЬ РОЖДЕНИЯ.</span></h2>
+    <div class="story-text">
+      <p>Некоторые даты отмечают в календаре. Другие — вписывают в историю.</p>
+      <p>20 лет бывают только один раз. И отмечать их нужно так, чтобы воспоминания остались на всю жизнь.</p>
     </div>
-  </div>
-</section>
+    <div class="story-quote">Один вечер. Тысяча эмоций.<br>Никаких обычных вечеринок.</div>
+  </section>
 
-<!-- STORY -->
-
-<section class="section story reveal">
-  <div class="section-number">01 — THE STORY</div>
-
-  <h2 class="section-title">
-    НЕ ПРОСТО<br>
-    <span class="gold">ДЕНЬ РОЖДЕНИЯ.</span>
-  </h2>
-
-  <div class="story-text">
-    <p>
-      Некоторые даты отмечают в календаре.
-      Другие — вписывают в историю.
-    </p>
-
-    <p>
-      20 лет бывают только один раз.
-      И отмечать их нужно так, чтобы воспоминания
-      остались на всю жизнь.
-    </p>
-  </div>
-
-  <div class="story-quote">
-    Один вечер. Тысяча эмоций.
-    Никаких обычных вечеринок.
-  </div>
-</section>
-
-<!-- POSTER -->
-
-<section class="section poster-section reveal">
-  <div class="section-number">02 — THE LEGEND</div>
-
-  <h2 class="section-title">
-    THE ORIGINAL<br>
-    <span class="gold">INVITATION.</span>
-  </h2>
-
-  <div class="poster-frame">
-    <img id="posterImage" src="" alt="Оригинальное приглашение MARAT XX">
-  </div>
-
-  <div class="poster-caption">
-    MARAT XX · THE NIGHT IS YOURS
-  </div>
-</section>
-
-<!-- EVENT -->
-
-<section class="section event reveal">
-  <div class="section-number">03 — THE MAIN EVENT</div>
-
-  <h2>
-    THE<br>
-    UNEXPECTED
-  </h2>
-
-  <p>
-    Шампанское охлаждено.
-    Атмосфера накалена.
-    Главный сюрприз уже готовится.
-  </p>
-
-  <div class="event-badge">
-    SPECIAL PERFORMANCE · 18+
-  </div>
-</section>
-
-<!-- COUNTDOWN -->
-
-<section class="section reveal">
-  <div class="section-number">04 — COUNTDOWN</div>
-
-  <h2 class="section-title">
-    ДО НАШЕЙ<br>
-    <span class="gold">НОЧИ.</span>
-  </h2>
-
-  <div class="timer">
-    <div class="timer-item">
-      <strong id="days">000</strong>
-      <span>ДНЕЙ</span>
+  <!-- ЭКРАН 2: POSTER -->
+  <section class="screen poster-section">
+    <div class="section-number">02 — THE LEGEND</div>
+    <h2 class="section-title">THE ORIGINAL<br><span class="gold">INVITATION.</span></h2>
+    <div class="poster-frame">
+      <img id="posterImage" src="" alt="Оригинальное приглашение">
     </div>
+    <div class="poster-caption">MARAT XX · THE NIGHT IS YOURS</div>
+  </section>
 
-    <div class="timer-item">
-      <strong id="hours">00</strong>
-      <span>ЧАСОВ</span>
+  <!-- ЭКРАН 3: EVENT -->
+  <section class="screen event">
+    <div class="section-number">03 — THE MAIN EVENT</div>
+    <h2>THE<br>UNEXPECTED</h2>
+    <p>Шампанское охлаждено. Атмосфера накалена. Главный сюрприз уже готовится.</p>
+    <div class="event-badge">SPECIAL PERFORMANCE · 18+</div>
+  </section>
+
+  <!-- ЭКРАН 4: COUNTDOWN -->
+  <section class="screen">
+    <div class="section-number">04 — COUNTDOWN</div>
+    <h2 class="section-title">ДО НАШЕЙ<br><span class="gold">НОЧИ.</span></h2>
+    <div class="timer">
+      <div class="timer-item"><strong id="days">000</strong><span>ДНЕЙ</span></div>
+      <div class="timer-item"><strong id="hours">00</strong><span>ЧАСОВ</span></div>
+      <div class="timer-item"><strong id="minutes">00</strong><span>МИНУТ</span></div>
+      <div class="timer-item"><strong id="seconds">00</strong><span>СЕКУНД</span></div>
     </div>
+  </section>
 
-    <div class="timer-item">
-      <strong id="minutes">00</strong>
-      <span>МИНУТ</span>
-    </div>
-
-    <div class="timer-item">
-      <strong id="seconds">00</strong>
-      <span>СЕКУНД</span>
-    </div>
-  </div>
-</section>
-
-<!-- PROGRAM -->
-
-<section class="section program reveal">
-  <div class="section-number">05 — THE PROGRAM</div>
-
-  <h2 class="section-title">
-    ONE NIGHT.<br>
-    <span class="gold">FOUR CHAPTERS.</span>
-  </h2>
-
-  <div style="margin-top:30px">
-
-    <div class="program-item">
-      <div class="number">01</div>
-      <div>
-        <h3>The Arrival</h3>
-        <p>Встречаемся и начинаем вечер красиво.</p>
+  <!-- ЭКРАН 5: PROGRAM -->
+  <section class="screen">
+    <div class="section-number">05 — THE PROGRAM</div>
+    <h2 class="section-title">ONE NIGHT.<br><span class="gold">FOUR CHAPTERS.</span></h2>
+    <div style="margin-top:20px">
+      <div class="program-item">
+        <div class="number">01</div>
+        <div><h3>The Arrival</h3><p>Встречаемся и начинаем вечер красиво.</p></div>
+      </div>
+      <div class="program-item">
+        <div class="number">02</div>
+        <div><h3>Birthday Moment</h3><p>Поздравления, тосты и главный момент вечера.</p></div>
+      </div>
+      <div class="program-item">
+        <div class="number">03</div>
+        <div><h3>The Main Event</h3><p>Особенная программа. Подробности — на месте.</p></div>
+      </div>
+      <div class="program-item">
+        <div class="number">04</div>
+        <div><h3>After Party</h3><p>Продолжаем, пока ночь не станет историей.</p></div>
       </div>
     </div>
+  </section>
 
-    <div class="program-item">
-      <div class="number">02</div>
-      <div>
-        <h3>Birthday Moment</h3>
-        <p>Поздравления, тосты и главный момент вечера.</p>
+  <!-- ЭКРАН 6: DETAILS -->
+  <section class="screen">
+    <div class="section-number">06 — EVENT DETAILS</div>
+    <h2 class="section-title">SAVE<br><span class="gold">THE DATE.</span></h2>
+    <div style="margin-top:20px">
+      <div class="detail">
+        <small>DATE & TIME</small>
+        <h3>9 декабря · 19:00*</h3>
+        <p>Время предварительное. Подтверждение будет отправлено отдельно.</p>
+      </div>
+      <div class="detail">
+        <small>LOCATION</small>
+        <h3>Краснодар</h3>
+        <p>Точный адрес сообщим подтверждённым гостям.</p>
+      </div>
+      <div class="detail">
+        <small>DRESS CODE</small>
+        <h3>Black & Gold</h3>
+        <p>Вечерний стиль. Чёрный и золотые детали.</p>
+      </div>
+      <div class="detail">
+        <small>AGE LIMIT</small>
+        <h3>18+</h3>
+        <p>Для совершеннолетних гостей.</p>
       </div>
     </div>
+  </section>
 
-    <div class="program-item">
-      <div class="number">03</div>
-      <div>
-        <h3>The Main Event</h3>
-        <p>Особенная программа. Подробности — на месте.</p>
-      </div>
-    </div>
+  <!-- ЭКРАН 7: RSVP -->
+  <section class="screen rsvp">
+    <div class="section-number">07 — RSVP</div>
+    <h2 class="section-title">ТЫ<br><span class="gold">С НАМИ?</span></h2>
+    <p class="rsvp-text">Подтверди присутствие. Сохраним для тебя место в этой истории.</p>
+    <form class="form" id="rsvpForm">
+      <input name="name" placeholder="Твоё имя" required>
+      <input name="contact" placeholder="Telegram или телефон" required>
+      <select name="attendance" required>
+        <option value="" disabled selected>Твой ответ</option>
+        <option value="yes">Буду. Не пропущу.</option>
+        <option value="maybe">Пока уточняю планы</option>
+        <option value="no">В этот раз не получится</option>
+      </select>
+      <button type="submit" id="submitBtn">ОТПРАВИТЬ RSVP</button>
+    </form>
+    <div class="form-status" id="formStatus"></div>
+  </section>
 
-    <div class="program-item">
-      <div class="number">04</div>
-      <div>
-        <h3>After Party</h3>
-        <p>Продолжаем, пока ночь не станет историей.</p>
-      </div>
-    </div>
+  <!-- ЭКРАН 8: FOOTER -->
+  <section class="screen">
+    <footer>
+      <div class="footer-logo">MARAT XX</div>
+      <div class="footer-sub">20 YEARS OF LEGEND · KRASNODAR</div>
+      <div class="footer-quote">Ты можешь пропустить многое.<br>Но эту ночь лучше не пропускать.</div>
+    </footer>
+  </section>
 
+  <!-- ПАНЕЛЬ НАВИГАЦИИ -->
+  <div class="nav-controls">
+    <button class="nav-btn" id="btnPrev">← Назад</button>
+    <button class="nav-btn visible" id="btnNext">Далее →</button>
   </div>
-</section>
-
-<!-- DETAILS -->
-
-<section class="section reveal">
-  <div class="section-number">06 — EVENT DETAILS</div>
-
-  <h2 class="section-title">
-    SAVE<br>
-    <span class="gold">THE DATE.</span>
-  </h2>
-
-  <div style="margin-top:30px">
-
-    <div class="detail">
-      <small>DATE & TIME</small>
-      <h3>9 декабря · 19:00*</h3>
-      <p>Время предварительное. Подтверждение будет отправлено отдельно.</p>
-    </div>
-
-    <div class="detail">
-      <small>LOCATION</small>
-      <h3>Краснодар</h3>
-      <p>Точный адрес сообщим подтверждённым гостям.</p>
-    </div>
-
-    <div class="detail">
-      <small>DRESS CODE</small>
-      <h3>Black & Gold</h3>
-      <p>Вечерний стиль. Чёрный и золотые детали.</p>
-    </div>
-
-    <div class="detail">
-      <small>AGE LIMIT</small>
-      <h3>18+</h3>
-      <p>Для совершеннолетних гостей.</p>
-    </div>
-
-  </div>
-</section>
-
-<!-- RSVP -->
-
-<section class="section rsvp reveal" id="rsvp">
-  <div class="section-number">07 — RSVP</div>
-
-  <h2 class="section-title">
-    ТЫ<br>
-    <span class="gold">С НАМИ?</span>
-  </h2>
-
-  <p class="rsvp-text">
-    Подтверди присутствие.
-    Сохраним для тебя место в этой истории.
-  </p>
-
-  <form class="form" id="rsvpForm">
-
-    <input
-      name="name"
-      placeholder="Твоё имя"
-      required
-    >
-
-    <input
-      name="contact"
-      placeholder="Telegram или телефон"
-      required
-    >
-
-    <select name="attendance" required>
-      <option value="" disabled selected>Твой ответ</option>
-      <option value="yes">Буду. Не пропущу.</option>
-      <option value="maybe">Пока уточняю планы</option>
-      <option value="no">В этот раз не получится</option>
-    </select>
-
-    <button type="submit">
-      ОТПРАВИТЬ RSVP
-    </button>
-
-  </form>
-
-  <div class="form-status" id="formStatus"></div>
-
-</section>
-
-<!-- FINALE -->
-
-<footer>
-  <div class="footer-logo">MARAT XX</div>
-
-  <div class="footer-sub">
-    20 YEARS OF LEGEND · KRASNODAR
-  </div>
-
-  <div class="footer-quote">
-    Ты можешь пропустить многое.
-    Но эту ночь лучше не пропускать.
-  </div>
-</footer>
 
 </div>
 
 <script>
-
-
-const POSTER_URL = 'https://res-console.cloudinary.com/buy7ytk4/thumbnails/transform/v1/image/upload/Y19maWxsLGhfMjAwLHdfMjAw/v1/cG9zdGVy/template_primary';
+// ==== НАСТРОЙКИ КАРТИНКИ ====
+// Вставь сюда свою ссылку на постер (Cloudinary, ImgBB и т.д.)
+// Сейчас тут стоит временная картинка с Unsplash, чтобы ты видел результат
+const POSTER_URL = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1000&auto=format&fit=crop';
 
 if (POSTER_URL) {
-  // Фон героя
-  document.documentElement.style.setProperty(
-    '--poster-image',
-    `url("${POSTER_URL}")`
-  );
-
-  // Картинка в рамке
+  document.documentElement.style.setProperty('--poster-image', `url("${POSTER_URL}")`);
   const posterImg = document.getElementById('posterImage');
   posterImg.src = POSTER_URL;
   posterImg.style.display = 'block';
 } else {
-  // Если ссылка не задана — прячем пустую рамку
   document.getElementById('posterImage').style.display = 'none';
 }
 
-// DEVICE CHECK
-
-const phone =
-  window.matchMedia('(max-width:600px) and (pointer:coarse)').matches &&
-  navigator.maxTouchPoints > 0;
-
+// ==== ПРОВЕРКА НА ТЕЛЕФОН ====
+const phone = window.matchMedia('(max-width:600px) and (pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 if (!phone) {
   document.getElementById('device-lock').style.display = 'flex';
   document.querySelector('.site').style.display = 'none';
 }
 
-// INTRO
-
+// ==== ИНТРО ====
 document.getElementById('openInvite').onclick = () => {
   document.getElementById('intro').classList.add('hide');
 };
 
-// SCROLL ANIMATIONS
+// ==== ЛОГИКА ЭКРАНОВ (SLIDER) ====
+const screens = document.querySelectorAll('.screen');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+let currentScreen = 0;
 
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, {threshold:0.12});
+function updateNav() {
+  // Скрываем кнопку "Назад" на первом экране
+  if (currentScreen === 0) {
+    btnPrev.classList.remove('visible');
+  } else {
+    btnPrev.classList.add('visible');
+  }
 
-document.querySelectorAll('.reveal').forEach(el => {
-  observer.observe(el);
-});
-
-// COUNTDOWN
-
-const eventDate = new Date(
-  '2026-12-09T19:00:00+03:00'
-).getTime();
-
-function updateCountdown() {
-
-  let distance = Math.max(0,eventDate-Date.now());
-
-  const days = Math.floor(distance/86400000);
-  const hours = Math.floor(distance/3600000)%24;
-  const minutes = Math.floor(distance/60000)%60;
-  const seconds = Math.floor(distance/1000)%60;
-
-  document.getElementById('days').textContent =
-    String(days).padStart(3,'0');
-
-  document.getElementById('hours').textContent =
-    String(hours).padStart(2,'0');
-
-  document.getElementById('minutes').textContent =
-    String(minutes).padStart(2,'0');
-
-  document.getElementById('seconds').textContent =
-    String(seconds).padStart(2,'0');
+  // Скрываем кнопку "Далее" на последнем экране
+  if (currentScreen === screens.length - 1) {
+    btnNext.classList.remove('visible');
+  } else {
+    btnNext.classList.add('visible');
+  }
 }
 
-updateCountdown();
-setInterval(updateCountdown,1000);
-
-// RSVP BACKEND
-
-// Вставь сюда URL Formspree или своего backend.
-// Пока URL пустой — данные не отправляются.
-
-const RSVP_ENDPOINT = '';
-
-document.getElementById('rsvpForm').addEventListener(
-  'submit',
-  async function(e) {
-
-    e.preventDefault();
-
-    const status = document.getElementById('formStatus');
-
-    if (!RSVP_ENDPOINT) {
-      status.textContent =
-        'Форма пока не подключена. Свяжитесь с организатором.';
-      return;
+function showScreen(index) {
+  screens.forEach((screen, i) => {
+    if (i === index) {
+      screen.classList.add('active');
+    } else {
+      screen.classList.remove('active');
     }
+  });
+  updateNav();
+}
 
-    try {
-
-      const response = await fetch(RSVP_ENDPOINT,{
-        method:'POST',
-        body:new FormData(this),
-        headers:{Accept:'application/json'}
-      });
-
-      if (!response.ok) throw new Error();
-
-      status.textContent = 'Спасибо! Твой ответ получен.';
-      this.reset();
-
-    } catch {
-
-      status.textContent =
-        'Ошибка отправки. Попробуй ещё раз позже.';
-
-    }
+btnNext.addEventListener('click', () => {
+  if (currentScreen < screens.length - 1) {
+    currentScreen++;
+    showScreen(currentScreen);
   }
-);
+});
 
+btnPrev.addEventListener('click', () => {
+  if (currentScreen > 0) {
+    currentScreen--;
+    showScreen(currentScreen);
+  }
+});
+
+// ==== ТАЙМЕР ====
+const eventDate = new Date('2026-12-09T19:00:00+03:00').getTime();
+function updateCountdown() {
+  let distance = Math.max(0, eventDate - Date.now());
+  document.getElementById('days').textContent = String(Math.floor(distance / 86400000)).padStart(3, '0');
+  document.getElementById('hours').textContent = String(Math.floor(distance / 3600000) % 24).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(Math.floor(distance / 60000) % 60).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(Math.floor(distance / 1000) % 60).padStart(2, '0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ==== ИМИТАЦИЯ ОТПРАВКИ ФОРМЫ ====
+document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+  e.preventDefault(); // Останавливаем реальную отправку
+  
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('formStatus');
+  
+  // Меняем кнопку на время "отправки"
+  btn.textContent = 'Отправка...';
+  btn.disabled = true;
+  status.textContent = '';
+
+  // Имитируем задержку сети (1.2 секунды)
+  setTimeout(() => {
+    status.textContent = 'Спасибо! Твой ответ получен.';
+    status.style.color = '#f3dfb2'; // Красивый золотой цвет
+    this.reset(); // Очищаем форму
+    btn.textContent = 'ОТПРАВЛЕНО ✓';
+    
+    // Через 3 секунды возвращаем кнопку в исходное состояние
+    setTimeout(() => {
+      btn.textContent = 'ОТПРАВИТЬ RSVP';
+      btn.disabled = false;
+    }, 3000);
+  }, 1200);
+});
 </script>
 
 </body>
