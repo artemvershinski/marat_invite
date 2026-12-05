@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: marat-invite  # можешь поменять на любое
+    runtime: static
+    staticPublishPath: .
