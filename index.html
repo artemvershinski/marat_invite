@@ -24,38 +24,25 @@
   -webkit-tap-highlight-color:transparent;
 }
 
-html {
-  background:var(--black);
-}
+html { background:var(--black); }
 
 body {
   background:var(--black);
   color:var(--white);
   font-family:'DM Sans',sans-serif;
-  overflow:hidden; /* Убираем скролл всего документа */
+  overflow:hidden;
   height:100dvh;
 }
 
-button,input,select {
-  font:inherit;
-}
+button,input,select { font:inherit; }
 
 /* DEVICE RESTRICTION */
 #device-lock {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:9999;
-  background:#090807;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:30px;
+  display:none; position:fixed; inset:0; z-index:9999; background:#090807;
+  align-items:center; justify-content:center; text-align:center; padding:30px;
 }
-
 #device-lock h1 { font:700 45px Oswald; color:var(--gold); }
 #device-lock p { margin-top:15px; color:#a99d8d; font-size:12px; line-height:1.8; letter-spacing:2px; }
-
 @media (min-width:601px), (pointer:fine) {
   #device-lock { display:flex; }
   .site { display:none!important; }
@@ -63,113 +50,87 @@ button,input,select {
 
 /* ОБЩИЕ СТИЛИ */
 .site {
-  width:100%;
-  max-width:600px;
-  height:100dvh;
-  margin:auto;
-  position:relative;
-  overflow:hidden;
+  width:100%; max-width:600px; height:100dvh; margin:auto;
+  position:relative; overflow:hidden;
+  perspective: 1000px; /* Для 3D эффектов */
 }
-
 .gold { color:var(--gold); }
 .eyebrow { font-size:9px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; }
 .section-title { font:500 clamp(43px,13vw,68px)/.95 'Oswald',sans-serif; text-transform:uppercase; letter-spacing:-1px; }
 .section-number { font-size:9px; color:var(--gold); letter-spacing:3px; margin-bottom:22px; }
 
-/* ЭКРАНЫ (SLIDER) */
+/* ЭКРАНЫ (СЛОЖНЫЕ АНИМАЦИИ) */
 .screen {
-  position:absolute;
-  inset:0;
-  opacity:0;
+  position:absolute; inset:0;
+  opacity:0; 
   visibility:hidden;
-  transition:opacity 0.5s, transform 0.5s;
-  transform:translateX(20px);
-  overflow-y:auto;
-  overflow-x:hidden;
-  padding:85px 25px 100px; /* Отступ снизу под кнопки */
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
+  transform: translateY(40px) scale(0.9);
+  filter: blur(10px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y:auto; overflow-x:hidden;
+  padding:85px 25px 110px;
+  display:flex; flex-direction:column; justify-content:center;
+  will-change: transform, opacity, filter;
 }
 
 .screen.active {
-  opacity:1;
-  visibility:visible;
-  transform:translateX(0);
+  opacity:1; visibility:visible;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+  z-index: 10;
 }
 
-.screen.active .reveal {
-  opacity:1;
-  transform:translateY(0);
-}
-
-/* HERO (Особый экран без отступов) */
-.hero-screen {
-  padding:0 25px 55px;
-  justify-content:flex-end;
-  isolation:isolate;
-}
-
+/* HERO (Особый экран) */
+.hero-screen { padding:0 25px 55px; justify-content:flex-end; isolation:isolate; }
 .hero-screen::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-2;
-  background:
-    linear-gradient(180deg, #08070620 0%, #08070620 30%, #08070680 65%, #090807 100%),
-    var(--poster-image, none) center 35%/cover no-repeat;
+  content:""; position:absolute; inset:0; z-index:-2;
+  background: linear-gradient(180deg, #08070620 0%, #08070620 30%, #08070680 65%, #090807 100%), var(--poster-image, none) center 35%/cover no-repeat;
   animation:heroZoom 15s ease-in-out infinite alternate;
 }
-
 .hero-screen::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:linear-gradient(90deg,#0005,transparent);
+  content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#0005,transparent);
 }
+@keyframes heroZoom { from {transform:scale(1)} to {transform:scale(1.09)} }
 
-@keyframes heroZoom {
-  from {transform:scale(1)}
-  to {transform:scale(1.09)}
-}
-
-/* НАВИГАЦИЯ */
+/* НАВИГАЦИЯ (КРАСИВЫЕ КНОПКИ) */
 .nav-controls {
-  position:fixed;
-  bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  width:100%;
-  max-width:600px;
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:600px;
   padding:20px 25px calc(20px + env(safe-area-inset-bottom));
-  background:linear-gradient(0deg, #090807 80%, transparent 100%);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  z-index:50;
+  background:linear-gradient(0deg, #090807 85%, transparent 100%);
+  display:flex; justify-content:space-between; align-items:center; z-index:50;
 }
 
 .nav-btn {
-  background:transparent;
-  border:1px solid var(--gold);
-  color:var(--gold);
-  padding:12px 24px;
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  border-radius:2px;
-  transition:0.3s;
-  visibility:hidden; /* Скрыты по умолчанию */
+  background: rgba(213, 174, 106, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(213, 174, 106, 0.4);
+  color: var(--gold-light);
+  padding: 14px 28px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  visibility: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
 }
 
-.nav-btn:active { background:var(--gold); color:var(--black); }
-.nav-btn.visible { visibility:visible; }
+.nav-btn:active { 
+  background: var(--gold); 
+  color: var(--black); 
+  transform: scale(0.95);
+  box-shadow: 0 0 20px rgba(213, 174, 106, 0.4);
+}
+.nav-btn.visible { visibility: visible; }
 
 /* ИНТРО */
 #intro {
-  position:fixed; inset:0; z-index:100; background:#080706;
+  position:fixed; inset:0; z-index:1000; background:#080706;
   display:flex; align-items:center; justify-content:center;
   text-align:center; transition:1s; padding:25px;
 }
@@ -183,10 +144,13 @@ button,input,select {
 .gold-button {
   background:linear-gradient(110deg,#99702e,#efd08d,#a57835);
   border:none; color:#100d08; padding:17px 27px; font-size:10px; font-weight:700;
-  letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+  letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(153,112,46,0.3);
+  transition: 0.3s;
 }
+.gold-button:active { transform: scale(0.95); }
 
-/* КОНТЕНТ ЭКРАНОВ */
+/* КОНТЕНТ */
 .topbar { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:calc(20px + env(safe-area-inset-top)) 23px 15px; font-size:10px; letter-spacing:2px; z-index:10; }
 .topbar strong { font:600 17px Oswald; }
 .topbar span { color:var(--gold); }
@@ -208,7 +172,7 @@ button,input,select {
 
 .poster-section { text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%; }
 .poster-frame { padding:7px; border:1px solid #aa8246; margin-top:25px; box-shadow:0 20px 60px #000; position:relative; }
-.poster-frame img { width:100%; display:block; }
+.poster-frame img { width:100%; display:block; border-radius: 2px;}
 .poster-caption { font-size:9px; color:#b69b6b; letter-spacing:3px; margin-top:22px; }
 
 .event { text-align:center; background:radial-gradient(ellipse at center,#511824 0%,#210c11 45%,#090807 100%); }
@@ -236,17 +200,31 @@ button,input,select {
 .form { display:grid; gap:12px; margin-top:30px; }
 .form input, .form select {
   width:100%; height:54px; background:#ffffff08; border:1px solid #755c37;
-  border-radius:0; color:white; padding:0 15px; font-size:13px; outline:none;
+  border-radius:4px; color:white; padding:0 15px; font-size:13px; outline:none;
+  transition: border 0.3s;
 }
+.form input:focus, .form select:focus { border-color: var(--gold); }
 .form input::placeholder { color:#928777; }
 .form select option { background:#111; }
-.form button { height:55px; border:none; background:linear-gradient(110deg,#9b702e,#f0d18c,#a57835); font-size:10px; font-weight:700; letter-spacing:3px; color:#100d08; text-transform:uppercase; }
+.form button { height:55px; border:none; background:linear-gradient(110deg,#9b702e,#f0d18c,#a57835); font-size:10px; font-weight:700; letter-spacing:3px; color:#100d08; text-transform:uppercase; border-radius:4px; transition: 0.3s;}
+.form button:active { transform: scale(0.98); }
 .form-status { font-size:11px; color:var(--gold); margin-top:15px; text-align:center; font-weight:600;}
 
 footer { text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%; }
 .footer-logo { font:700 60px Oswald; letter-spacing:-3px; color:var(--gold-light); }
 .footer-sub { font-size:9px; letter-spacing:3px; color:#a28b64; margin-top:8px; }
 .footer-quote { font:italic 19px/1.5 Georgia,serif; color:#c6a36b; margin-top:30px; }
+
+/* Кнопка Stripe */
+.stripe-btn {
+  display: inline-block; margin-top: 30px;
+  padding: 15px 25px; border: 1px solid var(--gold);
+  color: var(--gold-light); text-decoration: none;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  border-radius: 4px; background: rgba(213,174,106,0.1);
+  transition: 0.3s;
+}
+.stripe-btn:active { background: var(--gold); color: var(--black); }
 </style>
 </head>
 
@@ -315,7 +293,7 @@ footer { text-align:center; display:flex; flex-direction:column; justify-content
   <section class="screen event">
     <div class="section-number">03 — THE MAIN EVENT</div>
     <h2>THE<br>UNEXPECTED</h2>
-    <p>Шампанское охлаждено. Атмосфера накалена. Главный сюрприз уже готовится.</p>
+    <p>Шампанское охлаждено. Атмосфера накалена. Главный сюрприз уже готовится. Будет жарко и без цензуры.</p>
     <div class="event-badge">SPECIAL PERFORMANCE · 18+</div>
   </section>
 
@@ -393,21 +371,25 @@ footer { text-align:center; display:flex; flex-direction:column; justify-content
       <input name="contact" placeholder="Telegram или телефон" required>
       <select name="attendance" required>
         <option value="" disabled selected>Твой ответ</option>
-        <option value="yes">Буду. Не пропущу.</option>
-        <option value="maybe">Пока уточняю планы</option>
-        <option value="no">В этот раз не получится</option>
+        <option value="yes">ДА!</option>
+        <option value="no">Я долбоеб, сорри(</option>
       </select>
       <button type="submit" id="submitBtn">ОТПРАВИТЬ RSVP</button>
     </form>
     <div class="form-status" id="formStatus"></div>
   </section>
 
-  <!-- ЭКРАН 8: FOOTER -->
+  <!-- ЭКРАН 8: FOOTER / STRIPE -->
   <section class="screen">
     <footer>
       <div class="footer-logo">MARAT XX</div>
       <div class="footer-sub">20 YEARS OF LEGEND · KRASNODAR</div>
       <div class="footer-quote">Ты можешь пропустить многое.<br>Но эту ночь лучше не пропускать.</div>
+      
+      <!-- СЮДА ВСТАВЬ СВОЮ ССЫЛКУ НА STRIPE -->
+      <a href="https://buy.stripe.com/ТВОЯ_ССЫЛКА" target="_blank" class="stripe-btn">
+        Оплатить вход / Бар
+      </a>
     </footer>
   </section>
 
@@ -421,9 +403,11 @@ footer { text-align:center; display:flex; flex-direction:column; justify-content
 
 <script>
 // ==== НАСТРОЙКИ КАРТИНКИ ====
-// Вставь сюда свою ссылку на постер (Cloudinary, ImgBB и т.д.)
-// Сейчас тут стоит временная картинка с Unsplash, чтобы ты видел результат
-const POSTER_URL = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1000&auto=format&fit=crop';
+// Внимание: ссылки из res-console.cloudinary.com не работают для других!
+// Зайди в Cloudinary -> найди постер -> скопируй прямую ссылку (начинается на https://res.cloudinary.com/...)
+// Вставь её ниже:
+const POSTER_URL = 'https://res.cloudinary.com/buy7ytk4/image/upload/v1796496262/poster.png'; 
+// (Замени эту ссылку на свою настоящую!)
 
 if (POSTER_URL) {
   document.documentElement.style.setProperty('--poster-image', `url("${POSTER_URL}")`);
@@ -453,14 +437,12 @@ const btnNext = document.getElementById('btnNext');
 let currentScreen = 0;
 
 function updateNav() {
-  // Скрываем кнопку "Назад" на первом экране
   if (currentScreen === 0) {
     btnPrev.classList.remove('visible');
   } else {
     btnPrev.classList.add('visible');
   }
 
-  // Скрываем кнопку "Далее" на последнем экране
   if (currentScreen === screens.length - 1) {
     btnNext.classList.remove('visible');
   } else {
@@ -507,24 +489,21 @@ setInterval(updateCountdown, 1000);
 
 // ==== ИМИТАЦИЯ ОТПРАВКИ ФОРМЫ ====
 document.getElementById('rsvpForm').addEventListener('submit', function(e) {
-  e.preventDefault(); // Останавливаем реальную отправку
+  e.preventDefault(); 
   
   const btn = document.getElementById('submitBtn');
   const status = document.getElementById('formStatus');
   
-  // Меняем кнопку на время "отправки"
   btn.textContent = 'Отправка...';
   btn.disabled = true;
   status.textContent = '';
 
-  // Имитируем задержку сети (1.2 секунды)
   setTimeout(() => {
     status.textContent = 'Спасибо! Твой ответ получен.';
-    status.style.color = '#f3dfb2'; // Красивый золотой цвет
-    this.reset(); // Очищаем форму
+    status.style.color = '#f3dfb2'; 
+    this.reset(); 
     btn.textContent = 'ОТПРАВЛЕНО ✓';
     
-    // Через 3 секунды возвращаем кнопку в исходное состояние
     setTimeout(() => {
       btn.textContent = 'ОТПРАВИТЬ RSVP';
       btn.disabled = false;
