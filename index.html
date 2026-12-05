@@ -47,8 +47,9 @@ body.phone .site{display:block}
 
 #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 
-/* intro */
+/* вход: полностью закрывает сайт, пока не нажали */
 #intro{position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+  background:radial-gradient(circle at 50% 40%,#3a1828 0%,var(--ink) 65%),var(--ink);
   transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease),visibility 1.1s}
 #intro.hide{opacity:0;transform:scale(1.25);filter:blur(14px);visibility:hidden;pointer-events:none}
 #intro .big{font:900 clamp(110px,40vw,190px)/.8 var(--display);letter-spacing:-6px;
@@ -68,7 +69,7 @@ body.phone .site{display:block}
   padding:calc(18px + env(safe-area-inset-top)) 24px 0;font:600 12px var(--display);letter-spacing:1px;pointer-events:none}
 .top span{color:var(--gold)}
 
-/* slides: переходы делает JS через WAAPI */
+/* слайды: переходы делает JS через WAAPI */
 .slide{position:absolute;inset:0;z-index:1;padding:calc(70px + env(safe-area-inset-top)) 26px calc(110px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overflow-x:hidden;
   opacity:0;visibility:hidden;backface-visibility:hidden;will-change:transform,opacity,filter}
@@ -208,7 +209,7 @@ form input::placeholder{color:#8d8073}
 
   <section class="slide poster">
     <div class="card r">
-      <img id="posterImg" alt="Постер">
+      <img id="posterImg" alt="Марат">
       <div class="shine"></div>
       <div class="t">ОФИЦИАЛЬНО</div>
       <div class="big">20</div>
@@ -222,7 +223,7 @@ form input::placeholder{color:#8d8073}
     <div class="list">
       <div class="item r"><i>🥂</i><div><h3>Заход</h3><p>Приходим, снимаем куртки, делаем вид, что уже не пьяные.</p></div></div>
       <div class="item r"><i>🎂</i><div><h3>Торт и тосты</h3><p>Поздравления, тосты длиной не более двух минут. Говорим, пока не закончились слова.</p></div></div>
-      <div class="item r"><i>🔥</i><div><h3>Шоу программа 18+</h3><p>Возьми с собой ПАСПОРТ или ВОДИТЕЛЬСКОЕ</p></div></div>
+      <div class="item r"><i>🔥</i><div><h3>Шоу программа 18+</h3><p>Обязательно возьми паспорт или ВУ!</p></div></div>
       <div class="item r"><i>🌙</i><div><h3>После</h3><p>Продолжаем, пока бармен не начнёт выразительно смотреть на часы.</p></div></div>
     </div>
   </section>
@@ -269,8 +270,6 @@ form input::placeholder{color:#8d8073}
     <small class="r">Краснодар · 09.12.2026 · Не опаздывай, Марат ждёт именно тебя.</small>
   </section>
 
-  <div class="top" style="z-index:25"></div>
-
   <div class="nav">
     <button class="arrow" id="prev" type="button" aria-label="Назад">←</button>
     <div class="dots" id="dots"></div>
@@ -294,6 +293,14 @@ document.getElementById('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(location.href); btn.textContent = 'Ссылка скопирована ✓'; }
   catch (e) { btn.textContent = 'Скопируй адрес из строки вверху'; }
 });
+
+/* ---------- фото Марата (постер) ---------- */
+const POSTER_URL = 'https://res.cloudinary.com/buy7ytk4/image/upload/v1796496262/poster.png';
+if (POSTER_URL) {
+  const img = document.getElementById('posterImg');
+  img.onload = () => img.classList.add('ok');
+  img.src = POSTER_URL;
+}
 
 /* ---------- запрет зума ---------- */
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
@@ -346,9 +353,8 @@ function drawBg(t) {
     bctx.fill();
   });
 }
-let bgRunning = true;
 function bgLoop(t) {
-  if (bgRunning) drawBg(t);
+  drawBg(t);
   requestAnimationFrame(bgLoop);
 }
 sizeBg(); addEventListener('resize', sizeBg);
@@ -388,35 +394,32 @@ function go(n) {
   from.style.zIndex = 9;
   to.classList.add('active');
   const opt = { duration: DUR, easing: EASE, fill: 'none' };
-  let a, b;
+  let a;
 
   if (v === 0) {
-    // круговое раскрытие из нижней части экрана
     a = to.animate([
       { clipPath: 'circle(0% at 50% 75%)', transform: 'scale(1.15)', filter: 'blur(14px)' },
       { clipPath: 'circle(150% at 50% 75%)', transform: 'scale(1)', filter: 'blur(0px)' }
     ], opt);
-    b = from.animate([
+    from.animate([
       { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' },
       { transform: 'scale(.88)', opacity: 0, filter: 'blur(12px)' }
     ], opt);
   } else if (v === 1) {
-    // 3D-поворот
     a = to.animate([
       { transform: `rotateY(${dir * -85}deg) translateX(${dir * 25}%)`, opacity: 0 },
       { transform: 'rotateY(0) translateX(0)', opacity: 1 }
     ], opt);
-    b = from.animate([
+    from.animate([
       { transform: 'rotateY(0)', opacity: 1 },
       { transform: `rotateY(${dir * 85}deg) translateX(${-dir * 25}%)`, opacity: 0 }
     ], opt);
   } else {
-    // слайд с размытием
     a = to.animate([
       { transform: `translateX(${dir * 60}%) scale(.94)`, filter: 'blur(16px)', opacity: 0 },
       { transform: 'none', filter: 'blur(0px)', opacity: 1 }
     ], opt);
-    b = from.animate([
+    from.animate([
       { transform: 'none', filter: 'blur(0px)', opacity: 1 },
       { transform: `translateX(${-dir * 30}%) scale(.94)`, filter: 'blur(10px)', opacity: 0 }
     ], opt);
@@ -453,84 +456,4 @@ site.addEventListener('touchend', e => {
 
 /* ---------- конфетти ---------- */
 const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
-let parts = [], raf = null;
-function sizeFx() {
-  cv.width = cv.clientWidth * DPR;
-  cv.height = cv.clientHeight * DPR;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-sizeFx(); addEventListener('resize', sizeFx);
-const colors = ['#e9c27c', '#fbe7b5', '#e0576f', '#f5ecdc', '#c08a3e'];
-function burst(n = 140) {
-  const w = cv.clientWidth, h = cv.clientHeight;
-  for (let i = 0; i < n; i++) {
-    parts.push({
-      x: w / 2 + (Math.random() - .5) * 60, y: h * .45,
-      vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
-      r: Math.random() * 5 + 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
-      c: colors[(Math.random() * colors.length) | 0], life: 1
-    });
-  }
-  if (!raf) fxLoop();
-}
-function fxLoop() {
-  ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
-  parts.forEach(p => {
-    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
-    ctx.save(); ctx.globalAlpha = Math.max(p.life, 0);
-    ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-    ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
-    ctx.restore();
-  });
-  parts = parts.filter(p => p.life > 0 && p.y < cv.clientHeight + 20);
-  raf = parts.length ? requestAnimationFrame(fxLoop) : null;
-  if (!raf) ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
-}
-
-/* ---------- интро ---------- */
-function countHero() {
-  const el = document.getElementById('heroNum');
-  let n = 0;
-  el.textContent = '0';
-  const t = setInterval(() => {
-    n++;
-    el.textContent = n;
-    if (n >= 20) clearInterval(t);
-  }, 70);
-}
-document.getElementById('open').addEventListener('click', () => {
-  document.getElementById('intro').classList.add('hide');
-  countHero();
-  burst(180);
-});
-
-/* ---------- таймер ---------- */
-const target = new Date('2026-12-09T19:00:00+03:00').getTime();
-function tick() {
-  const d = Math.max(0, target - Date.now());
-  const pad = n => String(n).padStart(2, '0');
-  document.getElementById('d').textContent = pad(Math.floor(d / 864e5));
-  document.getElementById('h').textContent = pad(Math.floor(d / 36e5) % 24);
-  document.getElementById('m').textContent = pad(Math.floor(d / 6e4) % 60);
-  document.getElementById('s').textContent = pad(Math.floor(d / 1e3) % 60);
-}
-tick(); setInterval(tick, 1000);
-
-/* ---------- RSVP (демо: данные никуда не отправляются) ---------- */
-document.getElementById('rsvp').addEventListener('submit', e => {
-  e.preventDefault();
-  const btn = document.getElementById('send');
-  const st = document.getElementById('status');
-  const answer = e.target.answer.value;
-  btn.disabled = true; btn.textContent = 'Записываем...';
-  setTimeout(() => {
-    st.textContent = answer === 'no' ? 'Принято. Выпей за него, но не за всех сразу.' : 'Записали. Готовься к лучшей ночи в году.';
-    if (answer === 'yes') burst(140);
-    e.target.reset();
-    btn.textContent = 'Отправлено ✓';
-    setTimeout(() => { btn.disabled = false; btn.textContent = 'Отправить'; }, 3000);
-  }, 900);
-});
-</script>
-</body>
-</html>
+let parts = [], ra
